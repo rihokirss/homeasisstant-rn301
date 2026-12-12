@@ -21,29 +21,33 @@ This custom component for Home Assistant provides integration with the Yamaha R-
 
 ## Installation
 
-### Method 1: HACS (Home Assistant Community Store) - Recommended
+### Home Assistant Marketplace (recommended)
 
-1. Install [HACS](https://hacs.xyz/) if you haven't already
-2. In HACS, go to **Integrations**
-3. Search for "Yamaha R-N301" and click **Download**
-4. Restart Home Assistant
-5. Go to **Settings** → **Devices & Services** → **Integrations**
-6. The receiver is usually discovered automatically: click **Add** on the discovered Yamaha R-N301. Otherwise click **Add Integration**, search for "Yamaha R-N301" and enter the receiver's IP address and an optional name
+1. Sign in as an administrator and open **Settings → Marketplace**.
+2. Search for **Yamaha R-N301** and open its listing.
+3. Select **Install**, review the community content warning, and select **Install** again.
+4. Restart Home Assistant if prompted.
 
-> 🎉 **Now available in HACS default repositories!** No need to add custom repository URL anymore.
+If the setup page opens automatically, follow the prompts. Otherwise, follow [Set up the receiver](#set-up-the-receiver) below.
 
-### Method 2: Manual Installation
+The [Marketplace](https://www.home-assistant.io/integrations/marketplace/) is built into Home Assistant. If your version doesn't include it, use the manual installation steps below.
 
-1. Download or clone this repository
-2. Copy the `custom_components/yamaha_rn301` folder to your Home Assistant `custom_components` directory
-3. Restart Home Assistant
-4. Go to **Settings** → **Devices & Services** → **Integrations**
-5. Click **Add Integration** and search for "Yamaha R-N301"
-6. Enter your receiver's IP address and optional name
+### Manual installation
 
-### Method 3: Legacy YAML Configuration
+1. Download or clone this repository.
+2. Copy the `custom_components/yamaha_rn301` folder into the `custom_components` directory in your Home Assistant configuration folder.
+3. Restart Home Assistant.
 
-1. Install using Method 1 or 2 above
+### Set up the receiver
+
+Go to **Settings → Devices & services → Integrations**.
+
+- If Home Assistant discovered your **Yamaha R-N301**, select **Add** on its discovery card.
+- Otherwise, select **Add integration**, search for **Yamaha R-N301**, and enter the receiver's IP address and an optional name.
+
+### Legacy YAML configuration
+
+1. Install the integration through Marketplace or manually, then skip the UI setup above.
 2. Add the following to your `configuration.yaml`:
 
    ```yaml
@@ -214,7 +218,7 @@ This integration is developed for the Yamaha R-N301 but might work with other Ya
 - ✅ **Async HTTP**: Non-blocking HTTP calls in config flow
 - ✅ **Improved Error Handling**: Better logging and error messages
 - ✅ **Code Modernization**: English comments and updated architecture
-- ✅ **HACS Compatible**: Easy installation through HACS custom repositories
+- ✅ **Installation**: Added support for installation from a custom repository
 - ✅ **Better Documentation**: Comprehensive README with multiple installation methods
 
 ## Troubleshooting
