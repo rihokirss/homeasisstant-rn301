@@ -1,5 +1,7 @@
 # Home Assistant Yamaha R-N301 Integration
 
+[![Yamaha R-N301 installations reported to Home Assistant Analytics](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fanalytics.home-assistant.io%2Fcustom_integrations.json&query=%24.yamaha_rn301.total&label=installations&color=03A9F4&logo=homeassistant&logoColor=white)](https://analytics.home-assistant.io/custom_integrations.json)
+
 This custom component for Home Assistant provides integration with the Yamaha R-N301 network receiver, enabling control of various functions like power, volume, source selection, and media playback.
 
 **Requires Home Assistant 2024.11 or later** (tested with 2026.10). Set up from the UI, with automatic discovery of the receiver on your network.
