@@ -419,4 +419,4 @@ The station name appears in `Play_Info` after 2–3 seconds.
 - **Saved lists:** Lists read for the media browser are kept, also across restarts. A list older than 10 minutes is read again in the background when it is opened.
 - **Security:** The API has no authentication, so the receiver should only be reachable on the local network.
 
-The integration's changelog is in the [README](../README.md#recent-updates).
+See [recent updates](../README.md#recent-updates) and [earlier changes](../CHANGELOG.md).
