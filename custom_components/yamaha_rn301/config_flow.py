@@ -15,7 +15,6 @@ class YamahaRN301ConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
     """Yamaha R-N301 configuration flow class."""
 
     VERSION = 1
-    CONNECTION_CLASS = config_entries.CONN_CLASS_LOCAL_POLL
 
     _discovered_host = None
 

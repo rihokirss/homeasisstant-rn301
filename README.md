@@ -117,6 +117,9 @@ This integration is developed for the Yamaha R-N301 but might work with other Ya
 
 ## Recent Updates
 
+### Version 1.6.2 - Home Assistant Compatibility
+- Removed the deprecated `CONN_CLASS_LOCAL_POLL` constant to prevent a warning in Home Assistant and prepare for its removal in Core 2027.5.0. Thanks @or70 (#11).
+
 ### Version 1.6.1 - Device Info
 - **IMPROVED**: The device page shows the receiver's firmware version and serial number (thanks @Neubda, #10)
 - **CODE**: Unused setup code was removed (thanks @Neubda, #9)
