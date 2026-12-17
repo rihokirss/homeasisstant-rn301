@@ -118,8 +118,6 @@ Send one key per PUT. This example toggles speaker output A.
 
 The R-N500 [service manual, page 91](https://www.commentreparer.com/doc/50398/yamaha-r-n500-pdf.pdf#page=91) provided the key table. See [gdelaunay/rn301](https://github.com/gdelaunay/rn301/issues/1) for the network command research and test results. A successful response only acknowledges the request. The tested status queries did not expose speaker selection or the sleep deadline. Avoid automatic retries for remote keys.
 
-The Home Assistant countdown uses the ordinary standby command at expiry. It never simulates SLEEP presses.
-
 ## Main Zone
 
 ### Basic Status

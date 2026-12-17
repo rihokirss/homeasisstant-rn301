@@ -75,17 +75,13 @@ Once installed and configured, the Yamaha R-N301 will appear as a media player e
   - **TUNER Control**: Power, volume, source, preset switching via next/previous track buttons
   - **Basic Control**: Optical, Coaxial, CD, Line inputs (power/volume/source only)
 
-### Remote buttons and sleep timers
+### Remote buttons
 
-Receivers added through **Settings → Devices & services** have five buttons and a countdown on their device page. Legacy YAML setups provide only the media player.
+Receivers added through **Settings → Devices & services** have five buttons on their device page. Legacy YAML setups provide only the media player.
 
 - **Toggle speakers A** and **Toggle speakers B** each toggle one output. Check the SP A and SP B indicators on the receiver. The network API does not report their state. Pressing a button twice can undo the first press.
 - **Cycle display brightness** steps through five levels. **Cycle display information** changes the front panel text, for example between the station and song on NET RADIO.
-- **Receiver sleep button** presses SLEEP once. Watch the front panel for 120, 90, 60, 30 minutes or Off. When the timer is active, the first press may show its current setting. Press again while it is displayed to change it.
-
-For a countdown visible in Home Assistant, set **Home Assistant sleep timer** to 1–120 whole minutes. The value shows minutes remaining, rounded up. Its `finishes_at` attribute gives the exact deadline. Set a new duration to replace it or **0 to cancel**. Automations can use `number.set_value` on this entity.
-
-Home Assistant sends standby at the deadline, even if the receiver was turned off and on again. A future deadline is restored after a reload or restart. If Home Assistant is down at expiry or cannot reach the receiver, it skips the shutdown. The receiver's built-in timer runs independently. Cancelling one timer leaves the other unchanged.
+- **Yamaha sleep timer** presses SLEEP once. Watch the front panel for 120, 90, 60, 30 minutes or Off. When the timer is active, the first press may show its current setting. Press again while it is displayed to change it.
 
 ## NET RADIO After the vTuner Shutdown
 
@@ -129,8 +125,9 @@ This integration is developed for the Yamaha R-N301 but might work with other Ya
 
 ## Recent Updates
 
-### Version 1.7.0b1 - Remote buttons and sleep timer (beta)
-- Added [five remote buttons and an independent Home Assistant countdown](#remote-buttons-and-sleep-timers) for receivers set up through the UI.
+### Version 1.7.0b2 - Remote buttons (beta)
+- Added [five remote buttons](#remote-buttons) for receivers set up through the UI.
+- Removed the beta 1 software countdown. Upgrading cancels any pending Home Assistant countdown. The receiver’s built-in timer is unaffected.
 
 ### Version 1.6.2 - Home Assistant Compatibility
 - Removed the deprecated `CONN_CLASS_LOCAL_POLL` constant to prevent a warning in Home Assistant and prepare for its removal in Core 2027.5.0. Thanks @or70 (#11).

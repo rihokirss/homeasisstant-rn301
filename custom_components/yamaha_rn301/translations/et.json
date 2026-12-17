@@ -53,12 +53,7 @@
         "name": "Vaheta ekraani infot"
       },
       "sleep": {
-        "name": "Võimendi unetaimeri nupp"
-      }
-    },
-    "number": {
-      "sleep_timer": {
-        "name": "Home Assistanti unetaimer"
+        "name": "Yamaha unetaimer"
       }
     }
   }

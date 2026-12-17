@@ -53,12 +53,7 @@
         "name": "Cycle display information"
       },
       "sleep": {
-        "name": "Receiver sleep button"
-      }
-    },
-    "number": {
-      "sleep_timer": {
-        "name": "Home Assistant sleep timer"
+        "name": "Yamaha sleep timer"
       }
     }
   }

@@ -6,7 +6,7 @@ from homeassistant.helpers import entity_registry as er
 from .api import async_get_serial
 from .const import DOMAIN
 
-PLATFORMS = [Platform.MEDIA_PLAYER, Platform.BUTTON, Platform.NUMBER]
+PLATFORMS = [Platform.MEDIA_PLAYER, Platform.BUTTON]
 
 # Since this integration supports both config entries and YAML configuration,
 # we need to define a CONFIG_SCHEMA
@@ -19,6 +19,12 @@ def setup(hass, config):
 
 async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry):
     """Set up Yamaha R-N301 receiver from a config entry."""
+    # Remove the software countdown introduced in 1.7.0b1, including renamed entities.
+    registry = er.async_get(hass)
+    timer = registry.async_get_entity_id("number", DOMAIN, f"{entry.entry_id}_sleep_timer")
+    if timer:
+        registry.async_remove(timer)
+
     await _async_migrate_unique_id(hass, entry)
     await _async_migrate_entry_unique_id(hass, entry)
 
