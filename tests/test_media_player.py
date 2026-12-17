@@ -317,7 +317,7 @@ async def test_unique_id_migrated_from_host(hass, receiver, config_entry):
     await setup_entry(hass, config_entry)
 
     entities = er.async_entries_for_config_entry(registry, config_entry.entry_id)
-    assert [(e.entity_id, e.unique_id) for e in entities] == [(old.entity_id, config_entry.entry_id)]
+    assert [(e.entity_id, e.unique_id) for e in entities if e.domain == "media_player"] == [(old.entity_id, config_entry.entry_id)]
     assert hass.states.get(old.entity_id).state == "playing"
 
 

@@ -37,5 +37,29 @@
       "cannot_connect": "Failed to connect to the receiver",
       "already_configured": "Another entry already uses this host"
     }
+  },
+  "entity": {
+    "button": {
+      "speakers_a": {
+        "name": "Toggle speakers A"
+      },
+      "speakers_b": {
+        "name": "Toggle speakers B"
+      },
+      "dimmer": {
+        "name": "Cycle display brightness"
+      },
+      "display": {
+        "name": "Cycle display information"
+      },
+      "sleep": {
+        "name": "Receiver sleep button"
+      }
+    },
+    "number": {
+      "sleep_timer": {
+        "name": "Home Assistant sleep timer"
+      }
+    }
   }
 }

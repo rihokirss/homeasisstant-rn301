@@ -2,6 +2,17 @@
 
 See [Recent Updates](README.md#recent-updates) for the latest changes.
 
+## Version 1.6.0 - Command Feedback
+- **CHANGED**: A command the receiver does not carry out now fails with a message instead of silently doing nothing, for example "The receiver is in standby" or "Cannot reach the receiver". An automation that sends a command to the receiver in standby now stops with that error
+- **FIXED**: Commands sent right after turning the receiver on, for example setting the volume in the same automation, were refused while it started up. They are now sent again for up to 3 seconds
+- **FIXED**: Shuffle is no longer offered for Spotify and AirPlay; the receiver has no shuffle for these inputs
+- **FIXED**: Play after Stop on the Server input did nothing, because the receiver ignores it. The integration now selects the last track again
+- **FIXED**: After Play, Pause or Stop, the player could show the old state for up to 10 seconds, because the receiver reports the change a moment later
+- **FIXED**: Accented letters in NET RADIO song titles were garbled ("PÃ¤ev" instead of "Päev"); the receiver reads the station's UTF-8 text as Latin-1
+- **FIXED**: Next and previous on the Tuner step through the presets stored on the receiver. They counted 1 to 8 before and got stuck when fewer presets were stored
+- **FIXED**: After selecting an input, the old input could be shown for up to 10 seconds, so a command right after it, such as next on the Tuner, went to the old input. Presets selected right after switching to the Tuner, which it ignores for a moment, now wait until it takes them
+- **DOCS**: The API reference was checked against a real R-N301 and corrected: response codes, power, inputs, playback per input, list timing and the Tuner
+
 ## Version 1.5.2 - Continuous Browsing
 - **IMPROVED**: NET RADIO and Server folders open as one continuous list instead of pages of 8. The receiver delivers 8 entries per 0.5–1 s, so a list opened for the first time shows its first entries within about 2 seconds, reads the rest in the background, and offers "Show all". Lists are kept (also across restarts) and open at once from then on; lists older than 10 minutes are refreshed in the background when opened
 - **IMPROVED**: Station and track IDs include the name, so a station is found even after its position in a Radio Browser list changed, e.g. when played from an automation

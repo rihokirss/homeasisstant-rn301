@@ -168,7 +168,7 @@ async def test_options_change_host_keeps_entity(hass, receiver, config_entry):
     assert config_entry.data[CONF_HOST] == NEW_HOST
     assert config_entry.unique_id == SERIAL
     entities = er.async_entries_for_config_entry(er.async_get(hass), config_entry.entry_id)
-    assert [e.entity_id for e in entities] == [ENTITY_ID]
+    assert [e.entity_id for e in entities if e.domain == "media_player"] == [ENTITY_ID]
     assert hass.states.get(ENTITY_ID).state == "playing"
 
 

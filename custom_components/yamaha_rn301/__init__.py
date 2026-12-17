@@ -1,10 +1,12 @@
 from homeassistant.config_entries import ConfigEntry
-from homeassistant.const import CONF_HOST
+from homeassistant.const import CONF_HOST, Platform
 from homeassistant.core import HomeAssistant, callback
 import homeassistant.helpers.config_validation as cv
 from homeassistant.helpers import entity_registry as er
 from .api import async_get_serial
 from .const import DOMAIN
+
+PLATFORMS = [Platform.MEDIA_PLAYER, Platform.BUTTON, Platform.NUMBER]
 
 # Since this integration supports both config entries and YAML configuration,
 # we need to define a CONFIG_SCHEMA
@@ -20,7 +22,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry):
     await _async_migrate_unique_id(hass, entry)
     await _async_migrate_entry_unique_id(hass, entry)
 
-    await hass.config_entries.async_forward_entry_setups(entry, ["media_player"])
+    await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
 
     # Listen for config entry updates
     entry.async_on_unload(entry.add_update_listener(update_listener))
@@ -65,4 +67,4 @@ async def update_listener(hass: HomeAssistant, entry: ConfigEntry):
 
 async def async_unload_entry(hass: HomeAssistant, entry: ConfigEntry):
     """Handle removal of receiver entry."""
-    return await hass.config_entries.async_unload_platforms(entry, ["media_player"])
+    return await hass.config_entries.async_unload_platforms(entry, PLATFORMS)

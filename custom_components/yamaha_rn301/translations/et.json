@@ -37,5 +37,29 @@
       "cannot_connect": "Ressiiveriga ei õnnestunud ühendust luua",
       "already_configured": "Seda hosti kasutab juba teine kirje"
     }
+  },
+  "entity": {
+    "button": {
+      "speakers_a": {
+        "name": "Lülita kõlareid A"
+      },
+      "speakers_b": {
+        "name": "Lülita kõlareid B"
+      },
+      "dimmer": {
+        "name": "Muuda ekraani heledust"
+      },
+      "display": {
+        "name": "Vaheta ekraani infot"
+      },
+      "sleep": {
+        "name": "Võimendi unetaimeri nupp"
+      }
+    },
+    "number": {
+      "sleep_timer": {
+        "name": "Home Assistanti unetaimer"
+      }
+    }
   }
 }

@@ -1,6 +1,5 @@
 import html
 import logging
-import re
 import xml.etree.ElementTree as ET
 from datetime import datetime
 
@@ -22,33 +21,22 @@ from homeassistant.exceptions import HomeAssistantError
 
 import homeassistant.util.dt as dt_util
 import homeassistant.helpers.config_validation as cv
-from homeassistant.helpers.aiohttp_client import async_get_clientsession
 from homeassistant.helpers import device_registry as dr, entity_registry as er
 from homeassistant.helpers.device_registry import DeviceInfo
 from homeassistant.helpers.storage import Store
 
-from .api import async_get_system_info
-from .const import DOMAIN, DEFAULT_NAME, DEFAULT_TIMEOUT
+from .api import async_get_system_info, async_post, async_put
+from .const import DOMAIN, DEFAULT_NAME
 
-BASE_URL = 'http://{0}/YamahaRemoteControl/ctrl'
 # Consecutive failed polls before the entity is reported unavailable; the
 # receiver occasionally misses a poll in standby
 MAX_FAILED_UPDATES = 3
-# The receiver refuses commands with RC="4" in standby and for about half a
-# second after turning on: commands refused within this many seconds of
-# turning it on are sent again
-POWER_ON_DELAY = 3
 # The Tuner ignores preset selections (with RC="0") for about 0.7 seconds
 # after the input is selected
 TUNER_START_DELAY = 1
 # The receiver may still report the old state for about 0.1 seconds after
 # taking Play, Pause or Stop: seconds to wait for it to report the new state
 PLAYBACK_WAIT = 1
-# Why the receiver refuses a command, by its RC code
-RC_ERRORS = {
-    '3': "The receiver does not accept this value",
-    '4': "The receiver is in standby",
-}
 # Polling while a NET RADIO or SERVER list is busy loading; a page takes
 # about half a second, a media server waking up several seconds
 LIST_BUSY_POLL_INTERVAL = 0.15
@@ -181,7 +169,6 @@ class YamahaRn301MP(MediaPlayerEntity):
             sw_version=version,
             configuration_url=f"http://{host}/",
         )
-        self._base_url = BASE_URL.format(self._host)
         self._pwstate = None
         self._volume = 0
         self._muted = False
@@ -196,7 +183,6 @@ class YamahaRn301MP(MediaPlayerEntity):
         self._media_play_position_updated = None
         self._media_play_shuffle = None
         self._media_play_repeat = None
-        self._session = None
         self._current_preset = None
         self._failed_updates = 0
         # time.monotonic() when the receiver was last turned on, and when an
@@ -492,18 +478,9 @@ class YamahaRn301MP(MediaPlayerEntity):
         if on:
             self._turned_on_at = time.monotonic()
 
-    async def _post(self, data):
-        """Send a request and return the HTTP status and the response text."""
-        if self._session is None:
-            self._session = async_get_clientsession(self.hass)
-        timeout = aiohttp.ClientTimeout(total=DEFAULT_TIMEOUT)
-        data = '<?xml version="1.0" encoding="utf-8"?>' + data
-        async with self._session.post(self._base_url, data=data, timeout=timeout) as req:
-            return req.status, await req.text()
-
     async def _do_api_request(self, data) -> str:
         try:
-            status, text = await self._post(data)
+            status, text = await async_post(self.hass, self._host, data)
             if status != 200:
                 _LOGGER.warning("Error doing API request, %d, %s", status, data)
             return text
@@ -522,28 +499,7 @@ class YamahaRn301MP(MediaPlayerEntity):
         return response
 
     async def _do_api_put(self, data) -> str:
-        """Send a command, raising HomeAssistantError when the receiver does not carry it out."""
-        data = '<YAMAHA_AV cmd="PUT">' + data + '</YAMAHA_AV>'
-        while True:
-            try:
-                status, text = await self._post(data)
-            except (aiohttp.ClientError, asyncio.TimeoutError) as e:
-                raise HomeAssistantError(f"Cannot reach the receiver at {self._host}") from e
-            # The receiver answers HTTP 200 with RC="0" when it takes a command,
-            # also one it then ignores, such as a selection while a list loads
-            rc = re.search(r'\bRC="(\d+)"', text)
-            code = rc.group(1) if rc else None
-            if status == 200 and code == '0':
-                return text
-            if (code == '4' and self._turned_on_at is not None
-                    and time.monotonic() < self._turned_on_at + POWER_ON_DELAY):
-                await asyncio.sleep(0.2)
-                continue
-            _LOGGER.debug("Receiver refused %s: HTTP %d, RC %s", data, status, code)
-            if status != 200:
-                # HTTP 400: the input has no such command, e.g. shuffle for Spotify
-                raise HomeAssistantError("The receiver does not support this command")
-            raise HomeAssistantError(RC_ERRORS.get(code, f"The receiver refused the command (RC {code})"))
+        return await async_put(self.hass, self._host, data, turned_on_at=self._turned_on_at)
 
     def _nullify_media_fields(self) -> None:
         """Set media fields to null as we don't require them on certain channels"""

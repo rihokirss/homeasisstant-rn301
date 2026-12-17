@@ -75,6 +75,18 @@ Once installed and configured, the Yamaha R-N301 will appear as a media player e
   - **TUNER Control**: Power, volume, source, preset switching via next/previous track buttons
   - **Basic Control**: Optical, Coaxial, CD, Line inputs (power/volume/source only)
 
+### Remote buttons and sleep timers
+
+Receivers added through **Settings → Devices & services** have five buttons and a countdown on their device page. Legacy YAML setups provide only the media player.
+
+- **Toggle speakers A** and **Toggle speakers B** each toggle one output. Check the SP A and SP B indicators on the receiver. The network API does not report their state. Pressing a button twice can undo the first press.
+- **Cycle display brightness** steps through five levels. **Cycle display information** changes the front panel text, for example between the station and song on NET RADIO.
+- **Receiver sleep button** presses SLEEP once. Watch the front panel for 120, 90, 60, 30 minutes or Off. When the timer is active, the first press may show its current setting. Press again while it is displayed to change it.
+
+For a countdown visible in Home Assistant, set **Home Assistant sleep timer** to 1–120 whole minutes. The value shows minutes remaining, rounded up. Its `finishes_at` attribute gives the exact deadline. Set a new duration to replace it or **0 to cancel**. Automations can use `number.set_value` on this entity.
+
+Home Assistant sends standby at the deadline, even if the receiver was turned off and on again. A future deadline is restored after a reload or restart. If Home Assistant is down at expiry or cannot reach the receiver, it skips the shutdown. The receiver's built-in timer runs independently. Cancelling one timer leaves the other unchanged.
+
 ## NET RADIO After the vTuner Shutdown
 
 The receiver's built-in internet radio used the vTuner service, which no longer serves the R-N301. You can bring it back with [YCast](https://github.com/milaq/YCast), a self-hosted vTuner replacement that lists stations from the [Radio Browser](https://www.radio-browser.info/) directory. This was tested with an R-N301 (firmware 1.13/0.05):
@@ -117,6 +129,9 @@ This integration is developed for the Yamaha R-N301 but might work with other Ya
 
 ## Recent Updates
 
+### Version 1.7.0b1 - Remote buttons and sleep timer (beta)
+- Added [five remote buttons and an independent Home Assistant countdown](#remote-buttons-and-sleep-timers) for receivers set up through the UI.
+
 ### Version 1.6.2 - Home Assistant Compatibility
 - Removed the deprecated `CONN_CLASS_LOCAL_POLL` constant to prevent a warning in Home Assistant and prepare for its removal in Core 2027.5.0. Thanks @or70 (#11).
 
@@ -124,17 +139,6 @@ This integration is developed for the Yamaha R-N301 but might work with other Ya
 - **IMPROVED**: The device page shows the receiver's firmware version and serial number (thanks @Neubda, #10)
 - **CODE**: Unused setup code was removed (thanks @Neubda, #9)
 - **DOCS**: The README credits the component this integration started from
-
-### Version 1.6.0 - Command Feedback
-- **CHANGED**: A command the receiver does not carry out now fails with a message instead of silently doing nothing, for example "The receiver is in standby" or "Cannot reach the receiver". An automation that sends a command to the receiver in standby now stops with that error
-- **FIXED**: Commands sent right after turning the receiver on, for example setting the volume in the same automation, were refused while it started up. They are now sent again for up to 3 seconds
-- **FIXED**: Shuffle is no longer offered for Spotify and AirPlay; the receiver has no shuffle for these inputs
-- **FIXED**: Play after Stop on the Server input did nothing, because the receiver ignores it. The integration now selects the last track again
-- **FIXED**: After Play, Pause or Stop, the player could show the old state for up to 10 seconds, because the receiver reports the change a moment later
-- **FIXED**: Accented letters in NET RADIO song titles were garbled ("PÃ¤ev" instead of "Päev"); the receiver reads the station's UTF-8 text as Latin-1
-- **FIXED**: Next and previous on the Tuner step through the presets stored on the receiver. They counted 1 to 8 before and got stuck when fewer presets were stored
-- **FIXED**: After selecting an input, the old input could be shown for up to 10 seconds, so a command right after it, such as next on the Tuner, went to the old input. Presets selected right after switching to the Tuner, which it ignores for a moment, now wait until it takes them
-- **DOCS**: The API reference was checked against a real R-N301 and corrected: response codes, power, inputs, playback per input, list timing and the Tuner
 
 [Earlier versions and changes](CHANGELOG.md)
 

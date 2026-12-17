@@ -1,6 +1,6 @@
 # Yamaha R-N301 API Reference
 
-The XML control API of the Yamaha R-N301 network receiver, as the Home Assistant integration uses it. Everything here was checked against an R-N301 with firmware 1.13/0.05 in October 2026. Other Yamaha network receivers of the same generation use the same API, but their inputs and details may differ.
+The XML control API of the Yamaha R-N301 network receiver, as the Home Assistant integration uses it. The protocol was checked against an R-N301 with firmware 1.13/0.05 in October and December 2026. Other Yamaha network receivers of the same generation use the same API, but their inputs and details may differ.
 
 ## Table of Contents
 
@@ -99,6 +99,26 @@ The R-N301 has no `desc.xml` file that lists its commands (the request returns 4
 `<Main_Zone><Power_Control>` also answers `On` with `RC="0"`. The power state is read from the [basic status](#basic-status).
 
 After `On` the receiver refuses other commands with `RC="4"` for about half a second: in a test, a volume command was refused 0.3 s after turning on and taken 0.6 s after. NET RADIO does not resume the last station after turning on.
+
+### Remote keys
+
+Send one key per PUT. This example toggles speaker output A.
+
+```xml
+<YAMAHA_AV cmd="PUT"><System><Misc><Remote_Signal><Receive><Code>7A859A65</Code></Receive></Remote_Signal></Misc></System></YAMAHA_AV>
+```
+
+| Key | Code | Observed on R-N301 firmware 1.13/0.05 |
+| --- | --- | --- |
+| SPEAKERS A | `7A859A65` | SP A changes |
+| SPEAKERS B | `7A859B64` | SP B changes |
+| DIMMER | `7A8582FD` | Five presses return to the original brightness |
+| DISPLAY | `7F01609F` | The displayed text changes during NET RADIO playback |
+| SLEEP | `7A8530CF` | Starts the receiver timer. With 30 min active, two presses about 650 ms apart cleared the indicator |
+
+The R-N500 [service manual, page 91](https://www.commentreparer.com/doc/50398/yamaha-r-n500-pdf.pdf#page=91) provided the key table. See [gdelaunay/rn301](https://github.com/gdelaunay/rn301/issues/1) for the network command research and test results. A successful response only acknowledges the request. The tested status queries did not expose speaker selection or the sleep deadline. Avoid automatic retries for remote keys.
+
+The Home Assistant countdown uses the ordinary standby command at expiry. It never simulates SLEEP presses.
 
 ## Main Zone
 
