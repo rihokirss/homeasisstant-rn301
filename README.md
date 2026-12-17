@@ -125,9 +125,9 @@ This integration is developed for the Yamaha R-N301 but might work with other Ya
 
 ## Recent Updates
 
-### Version 1.7.0b2 - Remote buttons (beta)
+### Version 1.7.0 - Remote buttons
 - Added [five remote buttons](#remote-buttons) for receivers set up through the UI.
-- Removed the beta 1 software countdown. Upgrading cancels any pending Home Assistant countdown. The receiver’s built-in timer is unaffected.
+- The sleep button controls the receiver’s built-in timer. Upgrading from 1.7.0b1 cancels its separate software countdown.
 
 ### Version 1.6.2 - Home Assistant Compatibility
 - Removed the deprecated `CONN_CLASS_LOCAL_POLL` constant to prevent a warning in Home Assistant and prepare for its removal in Core 2027.5.0. Thanks @or70 (#11).
