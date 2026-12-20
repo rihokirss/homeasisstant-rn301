@@ -1,7 +1,7 @@
 {
   "domain": "yamaha_rn301",
   "name": "Yamaha R-N301",
-  "after_dependencies": ["media_source"],
+  "after_dependencies": ["ffmpeg", "media_source", "tts"],
   "codeowners": ["@rihokirss"],
   "config_flow": true,
   "dependencies": [],
