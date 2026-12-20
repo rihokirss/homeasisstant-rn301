@@ -288,7 +288,12 @@ class FakeReceiver:
 
 
 @pytest.fixture
-def receiver(aioclient_mock):
+def receiver(aioclient_mock, monkeypatch):
+    # The simulated receiver defaults to polling only. Never contact the LAN.
+    def no_route(host):
+        raise OSError("No route to simulated receiver")
+
+    monkeypatch.setattr("custom_components.yamaha_rn301.events._addresses", no_route)
     fake = FakeReceiver()
     aioclient_mock.post(re.compile(r"http://[^/]+/YamahaRemoteControl/ctrl"), side_effect=fake.handle)
     return fake

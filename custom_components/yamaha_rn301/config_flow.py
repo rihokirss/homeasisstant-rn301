@@ -6,7 +6,7 @@ from homeassistant.core import callback
 from homeassistant.const import CONF_HOST, CONF_NAME
 from homeassistant.helpers.service_info.ssdp import ATTR_UPNP_SERIAL, SsdpServiceInfo
 from .api import async_get_serial
-from .const import DOMAIN, DEFAULT_NAME
+from .const import DOMAIN, DEFAULT_NAME, CONF_ANNOUNCEMENT_VOLUME, DEFAULT_ANNOUNCEMENT_VOLUME
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -120,7 +120,9 @@ class OptionsFlowHandler(config_entries.OptionsFlow):
                     title=name,
                     data={**self.config_entry.data, CONF_HOST: host, CONF_NAME: name},
                 )
-                return self.async_create_entry(title="", data={})
+                return self.async_create_entry(title="", data={
+                    CONF_ANNOUNCEMENT_VOLUME: user_input[CONF_ANNOUNCEMENT_VOLUME],
+                })
 
         current_host = self.config_entry.data.get(CONF_HOST, "")
         current_name = self.config_entry.data.get(CONF_NAME, DEFAULT_NAME)
@@ -130,6 +132,9 @@ class OptionsFlowHandler(config_entries.OptionsFlow):
             data_schema=vol.Schema({
                 vol.Required(CONF_HOST, default=current_host): str,
                 vol.Required(CONF_NAME, default=current_name): str,
+                vol.Optional(CONF_ANNOUNCEMENT_VOLUME, default=self.config_entry.options.get(
+                    CONF_ANNOUNCEMENT_VOLUME, DEFAULT_ANNOUNCEMENT_VOLUME
+                )): vol.All(vol.Coerce(int), vol.Range(min=0, max=100)),
             }),
             errors=errors
         )

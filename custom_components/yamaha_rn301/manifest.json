@@ -1,6 +1,7 @@
 {
   "domain": "yamaha_rn301",
   "name": "Yamaha R-N301",
+  "after_dependencies": ["media_source"],
   "codeowners": ["@rihokirss"],
   "config_flow": true,
   "dependencies": [],
@@ -15,5 +16,5 @@
       "modelName": "R-N301"
     }
   ],
-  "version": "1.7.0"
+  "version": "1.8.0"
 }

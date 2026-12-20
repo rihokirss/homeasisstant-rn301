@@ -5,6 +5,7 @@ The XML control API of the Yamaha R-N301 network receiver, as the Home Assistant
 ## Table of Contents
 
 - [API Overview](#api-overview)
+- [Volume and mute events](#volume-and-mute-events)
 - [Responses and Errors](#responses-and-errors)
 - [System](#system)
 - [Main Zone](#main-zone)
@@ -16,7 +17,7 @@ The XML control API of the Yamaha R-N301 network receiver, as the Home Assistant
 
 ## API Overview
 
-Requests are HTTP POSTs to port 80, without authentication:
+The Yamaha XML control API accepts HTTP POSTs on port 80 without authentication. UPnP event subscriptions use a separate endpoint on port 8080.
 ```
 http://{receiver_ip}/YamahaRemoteControl/ctrl
 ```
@@ -31,6 +32,53 @@ http://{receiver_ip}/YamahaRemoteControl/ctrl
 - `PUT` sends a command or sets a value.
 
 The R-N301 has no `desc.xml` file that lists its commands (the request returns 404). Its UPnP description at `http://{receiver_ip}:8080/MediaRenderer/desc.xml` names the control URL and holds the serial number, which is the same as the `System_ID` below.
+
+## Volume and mute events
+
+The player subscribes only to the UPnP RenderingControl service. It uses the existing Home Assistant HTTP client and a small local listener. The [rn301 GENA research](https://github.com/gdelaunay/rn301/blob/main/rn301/gena.py) informed the protocol tests. No external GENA client is required.
+
+The receiver advertises its services at `http://{receiver_ip}:8080/MediaRenderer/desc.xml`. For the initial subscription the player sends the following request with its own local IPv4 address, an OS-assigned TCP port and a random path.
+
+```http
+SUBSCRIBE /RenderingControl/evt HTTP/1.1
+HOST: {receiver_ip}:8080
+CALLBACK: <http://{ha_lan_ip}:{port}/{random_path}>
+NT: upnp:event
+TIMEOUT: Second-300
+```
+
+The response supplies a subscription ID (`SID`) and lifetime. The player renews after 80% of that lifetime, normally 240 seconds, using the SID in place of CALLBACK and NT. It sends UNSUBSCRIBE with the SID when unloading. A failed subscription or renewal leaves polling active and triggers another attempt after 60 seconds. If no initial volume or mute value arrives within 10 seconds, check whether the receiver can reach the callback on the LAN. Do not expose the callback to the internet.
+
+The receiver sends HTTP NOTIFY with `NTS: upnp:propchange`, SID and a sequence number (SEQ). Respond with HTTP 200. The first message (SEQ 0) includes the current master volume and mute state. Subsequent messages contain only changed fields. The outer XML property set holds escaped XML in `LastChange`. After unescaping, a volume-only update looks like this:
+
+```xml
+<Event xmlns="urn:schemas-upnp-org:metadata-1-0/RCS/">
+  <InstanceID val="0">
+    <Volume channel="Master" val="11"/>
+  </InstanceID>
+</Event>
+```
+
+Use only instance 0 and channel Master. Volume ranges from 0 to 100. Mute uses 0 and 1. An omitted field keeps its previous value. Duplicate and older notifications are ignored. A poll already in progress cannot overwrite a more recent event for the same field.
+
+### Waking from standby
+
+A confirmed change from `Standby` to `On` in `Basic_Status` triggers a fresh subscription. This interrupts the normal renewal or retry delay. The previous listener closes before the next one starts. The initial poll and repeated `On` readings do not trigger duplicate subscriptions. A remote control power change is detected on the next poll. A complete off/on cycle between polls can go unnoticed.
+
+### Recovering a lost subscription
+
+The player compares each successful poll with the last notified master volume and mute, independently. Polling updates the player immediately. If a changed field still lacks a notification two seconds later, the player closes the old listener and requests a fresh subscription with a new callback. A volume event alone cannot clear a pending mute discrepancy. The player limits these early replacements to one per 30 seconds. Ordinary subscription failures still use the 60-second retry.
+
+An unchanged receiver can remain silent, so silence alone does not trigger a replacement. Without a change, the next scheduled renewal can detect an expired SID. A change that reverses between polls may also go undetected.
+
+### Checks on firmware 1.13/0.05
+
+- Two concurrent subscriptions received distinct SIDs and initial states. After a six-second subscription expired, renewing it returned HTTP 412 while the other subscription renewed successfully.
+- After deliberately cancelling a separate test subscription, a poll detected volume 11 instead of 12. The replacement subscription delivered its initial state 2.13 seconds after detection and reported the subsequent return to 12.
+- A short 12-second subscription, renewal with the same SID and unsubscribe all returned HTTP 200.
+- With Home Assistant Core 2026.12.2, four direct receiver commands (volume 12 → 11 → 12, mute on → off) produced four matching Home Assistant history entries in under five seconds. The observed command-to-state delays ranged from about 0.26 to 0.36 seconds. These timings include network and processing time and can vary.
+- Tests with the A and B keys produced no speaker events in RenderingControl, AVTransport or ConnectionManager. Fresh subscriptions after each press returned identical initial payloads. Both mute and volume changes produced notifications in the same sessions. Speaker selection remains unknown.
+- AVTransport describes DLNA playback and ConnectionManager reports protocol and connection data. The integration still polls the Yamaha XML API for power, source, playback and track information, including NET RADIO.
 
 ## Responses and Errors
 
@@ -370,6 +418,8 @@ The levels below the server depend on the media server software. With the server
 
 ### NET RADIO Menu
 
+Use NET_RADIO Play_Control Playback Stop to stop streaming. Play may succeed without starting playback. For Play after Stop, reselect the station with List_Control Direct_Sel. For Next and Previous, navigate to My Stations / Bookmarks, match the current station by name and select the adjacent item, wrapping at either end. These are YCast entries. The receiver input remains NET RADIO.
+
 The receiver loads the NET RADIO menu from `radioyamaha.vtuner.com` and `radioyamaha2.vtuner.com`. vTuner no longer serves the R-N301, but [YCast](https://github.com/milaq/YCast) can take its place (see the README).
 
 With YCast the top level is:
@@ -378,7 +428,36 @@ With YCast the top level is:
 
 The receiver cannot play HTTPS streams: it skips such a station and plays the next station in the list instead.
 
+## DLNA playback
+
+The receiver exposes AVTransport on port 8080 at `/AVTransport/ctrl`. Set the YNC input to SERVER first. Send SOAP actions under `urn:schemas-upnp-org:service:AVTransport:1` with `InstanceID` 0. Send `SetAVTransportURI` with the HTTP URI and escaped DIDL-Lite metadata, then `Play` at speed 1. Use `DLNA.ORG_OP=00` for MP3, FLAC and WAV and `01` for MP4. See the [R-N301 playback research](https://github.com/gdelaunay/rn301/blob/main/docs/DLNA_PUSH.md).
+
+During a push the player uses AVTransport Play, Pause, Stop and GetTransportInfo. Native Server browsing still uses Yamaha Play_Control. The player polls short announcements every half second for up to five minutes. Volume and mute retain their separate RenderingControl subscription.
+
+On an R-N301 running 1.13/0.05, a pushed MP3 with a PNG cover retained its `upnp:albumArtURI` in both GetMediaInfo and GetPositionInfo, even after Stop. The YNC SERVER Album_ART URL stayed empty. Only use the cover for the active track. Home Assistant can fetch the image from the supplied URL independently of the receiver.
+
+Returning to NET RADIO after a push can leave playback stopped even after a successful Play response. When the station was playing before the announcement, check Play_Info and reselect the station by name from the previous folder or My Stations / Bookmarks. Switching away from Tuner and back to NET RADIO resumed playback directly in a separate test.
+
+## Network settings
+
+The read paths below returned RC 0 on firmware 1.13/0.05. Use GetParam as the leaf value.
+
+| Path under System/Misc | Value |
+| --- | --- |
+| Network/Network_Standby | On or Off, also used for PUT |
+| Network/Network_Name | Receiver name, also used for PUT |
+| Network/MAC_Address_Filter | Read only the Mode field for diagnostics |
+| Update/Yamaha_Network_Site/Status | Read only, observed Unavailable |
+
 ## Tuner
+
+Read `Tuner/Config/Range_and_Step` for the Min, Max and Step of each band. The tested receiver reported 87.50–108.00 MHz in 0.05 MHz steps and 531–1611 kHz in 9 kHz steps. `Tuner/Play_Info/Tuning` supplies Band and Freq/Current, Freq/FM and Freq/AM. Compute steps locally, wrapping at the limits. The following absolute commands follow the [YNC command table](https://github.com/gdelaunay/rn301/blob/main/docs/YNC_COMMANDS.md).
+
+```xml
+<YAMAHA_AV cmd="PUT"><Tuner><Play_Control><Tuning><Band>FM</Band></Tuning></Play_Control></Tuner></YAMAHA_AV>
+<YAMAHA_AV cmd="PUT"><Tuner><Play_Control><Tuning><Freq><FM><Val>9910</Val><Exp>2</Exp><Unit>MHz</Unit></FM></Freq></Tuning></Play_Control></Tuner></YAMAHA_AV>
+<YAMAHA_AV cmd="PUT"><Tuner><Play_Control><Tuning><Freq><AM><Val>1089</Val><Exp>0</Exp><Unit>kHz</Unit></AM></Freq></Tuning></Play_Control></Tuner></YAMAHA_AV>
+```
 
 The input is `TUNER`, but its element is `<Tuner>`.
 
@@ -425,6 +504,7 @@ The station name appears in `Play_Info` after 2–3 seconds.
 
 ## How the Integration Uses the API
 
+- **Volume and mute:** [RenderingControl events](#volume-and-mute-events) update these fields between polls.
 - **Polling:** Every 10 seconds (Home Assistant's default for media players), the integration reads the basic status, and the input's `Play_Info` when the receiver is on.
 - **Unreachable receiver:** Requests time out after 5 seconds. After 3 failed polls in a row, the entity becomes unavailable.
 - **Failed commands:** When the receiver does not take a command (it cannot be reached, HTTP 400, or an `RC` other than `0`), the action in Home Assistant fails with a message such as "The receiver is in standby".

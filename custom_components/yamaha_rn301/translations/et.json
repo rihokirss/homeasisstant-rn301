@@ -29,7 +29,8 @@
         "title": "Yamaha R-N301",
         "data": {
           "host": "Host",
-          "name": "Nimi"
+          "name": "Nimi",
+          "announcement_volume": "Teavituste helitugevus (%, 0 jätab helitugevuse muutmata)"
         }
       }
     },
@@ -54,6 +55,29 @@
       },
       "sleep": {
         "name": "Yamaha unetaimer"
+      }
+    },
+    "switch": {
+      "network_standby": {
+        "name": "Võrguühendus ooterežiimis"
+      }
+    },
+    "text": {
+      "network_name": {
+        "name": "Võrgunimi"
+      }
+    },
+    "number": {
+      "fm_frequency": {
+        "name": "FM-sagedus"
+      },
+      "am_frequency": {
+        "name": "AM-sagedus"
+      }
+    },
+    "select": {
+      "band": {
+        "name": "Raadiolaineala"
       }
     }
   }

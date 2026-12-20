@@ -29,7 +29,8 @@
         "title": "Yamaha R-N301",
         "data": {
           "host": "Host",
-          "name": "Name"
+          "name": "Name",
+          "announcement_volume": "Announcement volume (%, 0 keeps current volume)"
         }
       }
     },
@@ -54,6 +55,29 @@
       },
       "sleep": {
         "name": "Yamaha sleep timer"
+      }
+    },
+    "switch": {
+      "network_standby": {
+        "name": "Network standby"
+      }
+    },
+    "text": {
+      "network_name": {
+        "name": "Network name"
+      }
+    },
+    "number": {
+      "fm_frequency": {
+        "name": "FM frequency"
+      },
+      "am_frequency": {
+        "name": "AM frequency"
+      }
+    },
+    "select": {
+      "band": {
+        "name": "Radio band"
       }
     }
   }

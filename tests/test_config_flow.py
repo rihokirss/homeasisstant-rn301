@@ -193,3 +193,12 @@ async def test_options_change_host_already_configured(hass, receiver, config_ent
     assert result["type"] is FlowResultType.FORM
     assert result["errors"] == {"base": "already_configured"}
     assert config_entry.data[CONF_HOST] == HOST
+
+
+async def test_announcement_volume_option(hass, receiver, config_entry):
+    await setup_entry(hass, config_entry)
+    result = await _submit_options(
+        hass, config_entry, {CONF_HOST: HOST, CONF_NAME: NAME, "announcement_volume": 19}
+    )
+    assert result["type"] == FlowResultType.CREATE_ENTRY
+    assert hass.data["media_player"].get_entity(ENTITY_ID)._announcement_volume == 19

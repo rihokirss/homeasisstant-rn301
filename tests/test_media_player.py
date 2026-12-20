@@ -255,7 +255,7 @@ async def test_tuner_presets_step_through_stored_presets(hass, receiver, config_
 
 
 async def test_tuner_preset_right_after_selecting_tuner(hass, receiver, config_entry, monkeypatch):
-    monkeypatch.setattr("custom_components.yamaha_rn301.media_player.TUNER_START_DELAY", 0.3)
+    monkeypatch.setattr("custom_components.yamaha_rn301.tuner.TUNER_START_DELAY", 0.3)
     receiver.tuner_start_time = 0.2
     await setup_entry(hass, config_entry)
 
@@ -362,7 +362,7 @@ async def test_server_play_after_cached_browse(hass, hass_ws_client, receiver, c
 
 async def test_long_list_first_view_and_show_all(hass, hass_ws_client, receiver, config_entry, monkeypatch):
     # Only the first page fits in the time for the first view
-    monkeypatch.setattr("custom_components.yamaha_rn301.media_player.LIST_FIRST_VIEW_BUDGET", 0)
+    monkeypatch.setattr("custom_components.yamaha_rn301.browser.LIST_FIRST_VIEW_BUDGET", 0)
     await setup_entry(hass, config_entry)
 
     music = _children(await _browse(hass, hass_ws_client, "server_menu:root:Line_1:Line_1"))
@@ -378,7 +378,7 @@ async def test_long_list_first_view_and_show_all(hass, hass_ws_client, receiver,
 
 
 async def test_browsing_elsewhere_stops_background_read(hass, hass_ws_client, receiver, config_entry, monkeypatch):
-    monkeypatch.setattr("custom_components.yamaha_rn301.media_player.LIST_FIRST_VIEW_BUDGET", 0)
+    monkeypatch.setattr("custom_components.yamaha_rn301.browser.LIST_FIRST_VIEW_BUDGET", 0)
     receiver.input = "NET RADIO"
     await setup_entry(hass, config_entry)
     receiver.busy_polls = 2
@@ -405,7 +405,9 @@ async def test_lists_are_kept_across_restarts(hass, hass_ws_client, receiver, co
 
 
 async def test_old_list_is_read_again_in_background(hass, hass_ws_client, receiver, config_entry, monkeypatch):
-    monkeypatch.setattr("custom_components.yamaha_rn301.media_player.LIST_REFRESH_AGE", 0)
+    # This test drains every background task. The event listener normally runs forever.
+    monkeypatch.setattr("custom_components.yamaha_rn301.media_player.async_listen", AsyncMock())
+    monkeypatch.setattr("custom_components.yamaha_rn301.browser.LIST_REFRESH_AGE", 0)
     await setup_entry(hass, config_entry)
     await _browse(hass, hass_ws_client, "server_menu:root:Line_1:Line_1")
     await hass.async_block_till_done(wait_background_tasks=True)
@@ -571,7 +573,7 @@ async def test_net_radio_browse(hass, hass_ws_client, receiver, config_entry):
 
     root = await _browse(hass, hass_ws_client)
     assert root["result"]["title"] == "NET RADIO"
-    assert list(_children(root)) == ["Radiobrowser", "My Stations"]
+    assert list(_children(root)) == ["Sky Plus", "Raadio 2", "Radiobrowser", "My Stations"]
 
     radiobrowser = _children(await _browse(hass, hass_ws_client, _children(root)["Radiobrowser"]))
     genres = _children(await _browse(hass, hass_ws_client, radiobrowser["Genres"]))
@@ -672,7 +674,7 @@ async def test_server_single_server_is_skipped(hass, hass_ws_client, receiver, c
 
 
 async def test_ignored_jump_is_sent_again(hass, hass_ws_client, receiver, config_entry, monkeypatch):
-    monkeypatch.setattr("custom_components.yamaha_rn301.media_player.LIST_JUMP_RESEND", 0.3)
+    monkeypatch.setattr("custom_components.yamaha_rn301.browser.LIST_JUMP_RESEND", 0.3)
     receiver.input = "NET RADIO"
     await setup_entry(hass, config_entry)
     receiver.ignore_jumps = 1
@@ -696,7 +698,7 @@ async def test_opening_a_subfolder_steps_down(hass, hass_ws_client, receiver, co
 
 
 async def test_opening_a_subfolder_while_parent_is_read_steps_down(hass, hass_ws_client, receiver, config_entry, monkeypatch):
-    monkeypatch.setattr("custom_components.yamaha_rn301.media_player.LIST_FIRST_VIEW_BUDGET", 0)
+    monkeypatch.setattr("custom_components.yamaha_rn301.browser.LIST_FIRST_VIEW_BUDGET", 0)
     receiver.input = "NET RADIO"
     await setup_entry(hass, config_entry)
     receiver.busy_polls = 2
